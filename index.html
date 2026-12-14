@@ -1244,11 +1244,17 @@ details[open].h-section .h-section-body { margin-top: 10px; }
         <div class="section-label">Symptoms</div>
         <div class="symptom-grid" id="symptomGrid"></div>
 
+        <!-- Symptoms for the conditions picked in My Cycle -->
+        <div id="conditionSymptomSection" hidden>
+          <div class="section-label" id="conditionSymptomLabel"></div>
+          <div class="symptom-grid" id="conditionSymptomGrid"></div>
+        </div>
+
         <div id="painSection" style="display:none;">
-          <div class="section-label">How bad were the cramps?</div>
+          <div class="section-label" id="painLabel">How bad were the cramps?</div>
           <div class="slider-wrap">
             <span style="font-size:12px;color:var(--muted);">Mild</span>
-            <input type="range" id="painSlider" aria-label="Cramp pain, 1 to 10" min="1" max="10" value="5" oninput="document.getElementById('painVal').textContent=this.value">
+            <input type="range" id="painSlider" aria-label="Pain, 1 to 10" min="1" max="10" value="5" oninput="document.getElementById('painVal').textContent=this.value">
             <span style="font-size:12px;color:var(--muted);">Severe</span>
             <span class="slider-val" id="painVal">5</span>
           </div>
@@ -2276,11 +2282,28 @@ const SYMPTOMS = [
   'Food cravings', 'Brain fog', 'Heightened senses', 'High libido', 'Fatigue',
   'Anxious', 'Irritability', 'Motivation spike', 'Vivid dreams',
 ];
+// Ticking any of these brings up the 1-10 pain slider
+const PAIN_SYMPTOMS = ['Cramps', 'Pelvic pain', 'Pain with sex', 'Painful bowel movements', 'Pain when peeing', 'Back pain', 'Joint aches'];
 const ENERGY_LEVELS = ['Very low', 'Low', 'Okay', 'Good', 'High'];
 
+// Symptoms tied to the conditions picked in My Cycle, after the everyday ones.
+// Anything already logged today that's in neither list (a condition since
+// removed) still shows, ticked, so saving again never drops it.
+function conditionSymptoms() {
+  const list = myConditions().flatMap(m => CONDITION_BY_ID[m.id].symptoms || []);
+  selectedSymptoms.forEach(x => list.push(x));
+  return [...new Set(list)].filter(x => !SYMPTOMS.includes(x));
+}
+
 function renderSymptoms() {
-  document.getElementById('symptomGrid').innerHTML = SYMPTOMS.map(x =>
-    `<button class="symptom-chip${selectedSymptoms.includes(x) ? ' selected' : ''}" onclick="toggleSymptom(this)">${x}</button>`).join('');
+  const chip = x => `<button class="symptom-chip${selectedSymptoms.includes(x) ? ' selected' : ''}" onclick="toggleSymptom(this)">${escapeHtml(x)}</button>`;
+  document.getElementById('symptomGrid').innerHTML = SYMPTOMS.map(chip).join('');
+
+  const extra = conditionSymptoms();
+  const names = myConditions().map(m => CONDITION_BY_ID[m.id].name).join(' · ');
+  document.getElementById('conditionSymptomSection').hidden = !extra.length;
+  document.getElementById('conditionSymptomLabel').textContent = names ? 'For your ' + names : 'Also logged';
+  document.getElementById('conditionSymptomGrid').innerHTML = extra.map(chip).join('');
 }
 
 function renderEnergy() {
@@ -2371,7 +2394,10 @@ function toggleSymptom(btn) {
 function updatePainSection() {
   const section = document.getElementById('painSection');
   if (!section) return;
-  section.style.display = selectedSymptoms.includes('Cramps') ? 'block' : 'none';
+  const painful = selectedSymptoms.filter(x => PAIN_SYMPTOMS.includes(x));
+  section.style.display = painful.length ? 'block' : 'none';
+  const label = document.getElementById('painLabel');
+  if (label) label.textContent = painful.length === 1 && painful[0] === 'Cramps' ? 'How bad were the cramps?' : 'How bad was the pain?';
 }
 
 function saveLog() {
@@ -2888,6 +2914,7 @@ function showInsight(phase) {
 const CONDITIONS = [
   {
     id: 'pcos', name: 'PCOS', full: 'Polycystic ovary syndrome', irregular: true,
+    symptoms: ['Excess hair', 'Hair thinning', 'Oily skin', 'Sugar cravings', 'Spotting'],
     short: 'Ovulation often doesn’t happen, so cycles run long or stop.',
     what: 'A common hormonal condition (around 1 in 10 people with ovaries) where the ovaries make more androgens, such as testosterone, and many follicles start to grow but often don’t release an egg. Insulin resistance is often part of it.',
     hormones: '<strong>Testosterone</strong> and often <strong>LH</strong> run higher than usual. Without ovulation there’s no rise in <strong>progesterone</strong>, so oestrogen goes unbalanced and the lining builds up for longer.',
@@ -2897,6 +2924,7 @@ const CONDITIONS = [
   },
   {
     id: 'endo', name: 'Endometriosis', full: 'Endometriosis',
+    symptoms: ['Pelvic pain', 'Pain with sex', 'Painful bowel movements', 'Pain when peeing', 'Nausea'],
     short: 'Lining-like tissue outside the womb that reacts to oestrogen.',
     what: 'Tissue similar to the lining of the womb grows outside it: on the ovaries, tubes, bowel or the lining of the pelvis. It affects around 1 in 10 and often takes years to diagnose.',
     hormones: 'The tissue is fed by <strong>oestrogen</strong>, so it thickens, breaks down and inflames with each cycle, but the blood has nowhere to go. The tissue often responds less to <strong>progesterone</strong>, which normally calms it.',
@@ -2906,6 +2934,7 @@ const CONDITIONS = [
   },
   {
     id: 'adeno', name: 'Adenomyosis', full: 'Adenomyosis',
+    symptoms: ['Heavy flow', 'Clots', 'Pelvic pressure', 'Pelvic pain'],
     short: 'Lining tissue grows into the muscle wall of the womb.',
     what: 'Tissue like the womb lining grows into the womb’s muscle wall, which can make the womb larger and tender. It’s most often found in people in their 40s and often sits alongside endometriosis or fibroids.',
     hormones: 'Like endometriosis it’s driven by <strong>oestrogen</strong>, so it’s most active in your fertile years and usually settles after menopause.',
@@ -2915,6 +2944,7 @@ const CONDITIONS = [
   },
   {
     id: 'fibroids', name: 'Fibroids', full: 'Uterine fibroids',
+    symptoms: ['Heavy flow', 'Clots', 'Pelvic pressure', 'Peeing often'],
     short: 'Non-cancerous growths in the womb that can make periods heavy.',
     what: 'Non-cancerous growths of muscle in or around the womb. They are very common, and many people have them without knowing.',
     hormones: 'They grow in response to <strong>oestrogen</strong> and <strong>progesterone</strong>, which is why they can grow during your fertile years and usually shrink after menopause.',
@@ -2924,6 +2954,7 @@ const CONDITIONS = [
   },
   {
     id: 'pmdd', name: 'PMDD', full: 'Premenstrual dysphoric disorder',
+    symptoms: ['Low mood', 'Hopelessness', 'Rage', 'Tearful', 'Overwhelmed'],
     short: 'A severe reaction to normal hormone shifts before a period.',
     what: 'A severe form of PMS affecting around 1 in 20. Hormone levels are usually normal: the brain reacts strongly to the normal rise and fall of hormones after ovulation.',
     hormones: 'The drop in <strong>oestrogen</strong> and <strong>progesterone</strong> late in the luteal phase affects serotonin and other mood chemicals in the brain much more than usual.',
@@ -2933,6 +2964,7 @@ const CONDITIONS = [
   },
   {
     id: 'thyroid', name: 'Thyroid', full: 'Thyroid condition',
+    symptoms: ['Feeling cold', 'Feeling hot', 'Racing heart', 'Dry skin', 'Hair thinning'],
     short: 'Too much or too little thyroid hormone shifts your cycle.',
     what: 'The thyroid sets your body’s pace, and its hormones also talk to the hormones that run your cycle. It can be underactive (hypothyroidism) or overactive (hyperthyroidism).',
     hormones: '<strong>Underactive</strong>: can raise prolactin and lower SHBG, which can upset ovulation. <strong>Overactive</strong>: changes how oestrogen is carried and cleared, and can stop ovulation.',
@@ -2942,6 +2974,7 @@ const CONDITIONS = [
   },
   {
     id: 'contraception', name: 'Hormonal birth control', full: 'Hormonal contraception', irregular: true,
+    symptoms: ['Spotting', 'Low libido', 'Low mood', 'Nausea'],
     short: 'Steady hormones replace your natural cycle’s rise and fall.',
     what: 'The pill, patch, ring, implant, injection and hormonal coil give you a steady dose of synthetic hormones. Not a condition, but it changes your cycle more than anything else here.',
     hormones: 'Most methods stop ovulation, so your own <strong>oestrogen</strong> and <strong>progesterone</strong> stay low and flat instead of rising and falling. A hormonal coil works mainly in the womb, and some people still ovulate on it.',
@@ -2951,6 +2984,7 @@ const CONDITIONS = [
   },
   {
     id: 'peri', name: 'Perimenopause', full: 'Perimenopause', irregular: true,
+    symptoms: ['Hot flushes', 'Night sweats', 'Poor sleep', 'Vaginal dryness', 'Joint aches'],
     short: 'The years before menopause, when hormones swing.',
     what: 'The years leading up to menopause, usually starting in your 40s and lasting around four years on average. Menopause itself is 12 months in a row without a period.',
     hormones: '<strong>Oestrogen</strong> swings high and low unpredictably, <strong>progesterone</strong> falls as ovulation gets less regular, and <strong>FSH</strong> rises as the ovaries respond less.',
@@ -2960,6 +2994,7 @@ const CONDITIONS = [
   },
   {
     id: 'ha', name: 'Hypothalamic amenorrhea', full: 'Hypothalamic amenorrhea', irregular: true,
+    symptoms: ['Feeling cold', 'Dizziness', 'Poor sleep', 'Hair thinning'],
     short: 'The brain pauses your cycle when energy or stress is out of balance.',
     what: 'The part of the brain that starts each cycle slows down when your body is under strain: eating too little for the energy you use, lots of intense exercise, weight loss or heavy stress.',
     hormones: 'The brain sends less <strong>GnRH</strong>, so <strong>LH</strong> and <strong>FSH</strong> fall, the ovaries make little <strong>oestrogen</strong> and ovulation stops. Low oestrogen over time can weaken bones.',
@@ -3066,6 +3101,8 @@ function renderConditions() {
         </div>
       </details>`;
   }).join('');
+
+  if (document.getElementById('conditionSymptomGrid')) renderSymptoms();
 
   const other = document.getElementById('conditionOther');
   if (other && document.activeElement !== other) other.value = state.conditionOther || '';
@@ -4642,7 +4679,7 @@ function renderFunStats() {
     highestEnergyPhase ? `⚡ Most energetic phase: <strong>${highestEnergyPhase[0]}</strong> (avg ${highestEnergyPhase[1].toFixed(1)}/10)` : null,
     bestDow ? `📅 Best day of the week: <strong>${dayNames[bestDow[0]]}</strong>` : null,
     topSymptom ? `🔁 Most logged symptom: <strong>${topSymptom[0]}</strong> (${topSymptom[1]}×)` : null,
-    avgPain !== null ? `💧 Average cramp pain: <strong>${avgPain.toFixed(1)}/10</strong> across ${painScores.length} day${painScores.length === 1 ? '' : 's'}` : null,
+    avgPain !== null ? `💧 Average pain: <strong>${avgPain.toFixed(1)}/10</strong> across ${painScores.length} day${painScores.length === 1 ? '' : 's'}` : null,
   ].filter(Boolean);
 
   document.getElementById('funStatsContent').innerHTML = `
