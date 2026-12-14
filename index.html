@@ -4570,7 +4570,14 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('beforeunload', () => { save(); });
 window.addEventListener('pagehide', () => { save(); });
 // Which build is running. Shown in My Cycle so a stale copy is obvious.
-const CLARA_BUILD = '2026-08-31 16:55';
+// Taken from when the server says this page was last published, so it moves on
+// by itself with every push instead of a hand-typed date that goes stale.
+const CLARA_BUILD = (() => {
+  const d = new Date(document.lastModified);
+  if (isNaN(d)) return 'unknown';
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+})();
 
 // Offline support, and keeping an installed home-screen app current.
 // iOS caches a standalone web app far harder than it caches the same page in
