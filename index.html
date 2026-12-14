@@ -1165,7 +1165,7 @@ details[open].h-section .h-section-body { margin-top: 10px; }
       <div class="nav-item" data-page="journal" onclick="showPage('journal')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Journal</span></div>
       <div class="nav-item" data-page="calendar" onclick="showPage('calendar')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Calendar</span></div>
       <div class="nav-item" data-page="insights" onclick="showPage('insights')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.3 7.2L21.5 12l-7.2 2.3L12 21.5l-2.3-7.2L2.5 12l7.2-2.3z"/></svg><span>Insights</span></div>
-      <div class="nav-item" data-page="setup" onclick="showPage('setup')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>My Cycle</span></div>
+      <div class="nav-item" data-page="setup" onclick="showPage('setup')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Me</span></div>
     </nav>
 
     <div class="sidebar-footer">
@@ -1190,7 +1190,7 @@ details[open].h-section .h-section-body { margin-top: 10px; }
           <div class="today-phase-name" id="todayPhaseName">Set up your cycle</div>
           <div class="phase-bar" id="phaseBar" aria-hidden="true"></div>
           <div class="phase-bar-labels" id="phaseBarLabels"></div>
-          <div class="today-tagline" id="todayTagline">Go to <span onclick="showPage('setup')" style="text-decoration:underline;cursor:pointer;">My Cycle</span> to log your last period date.</div>
+          <div class="today-tagline" id="todayTagline">Open <span onclick="showPage('setup')" style="text-decoration:underline;cursor:pointer;">Me</span> to log your last period date.</div>
         </div>
 
         <div id="todayConditionNote" hidden></div>
@@ -1244,7 +1244,7 @@ details[open].h-section .h-section-body { margin-top: 10px; }
         <div class="section-label">Symptoms</div>
         <div class="symptom-grid" id="symptomGrid"></div>
 
-        <!-- Symptoms for the conditions picked in My Cycle -->
+        <!-- Symptoms for the conditions picked in Me -->
         <div id="conditionSymptomSection" hidden>
           <div class="section-label" id="conditionSymptomLabel"></div>
           <div class="symptom-grid" id="conditionSymptomGrid"></div>
@@ -1425,14 +1425,14 @@ details[open].h-section .h-section-body { margin-top: 10px; }
       </div>
 
       <!-- Conditions that change how a cycle behaves: what each does to your
-           hormones and your period. Yours (picked in My Cycle) come first. -->
+           hormones and your period. Yours (picked in Me) come first. -->
       <div id="insightsConditionView" style="display:none;">
         <div class="insight-head">
           <div class="journal-title">Conditions</div>
           <div class="insight-tagline">How common conditions change your hormones and your period</div>
         </div>
         <div id="conditionReads"></div>
-        <button class="journal-link cond-add" onclick="showPage('setup')">Add yours in My Cycle &rarr;</button>
+        <button class="journal-link cond-add" onclick="showPage('setup')">Add yours under Me &rarr;</button>
         <p class="cond-disclaimer">General information, not a diagnosis. If something about your cycle worries you, talk to a doctor.</p>
       </div>
       </div>
@@ -1440,8 +1440,8 @@ details[open].h-section .h-section-body { margin-top: 10px; }
 
     <!-- SETUP PAGE -->
     <div class="page" id="page-setup">
-      <h1 class="sr-only">My Cycle</h1>
-      <!-- My Cycle: your cycle settings and periods up front; backups and
+      <h1 class="sr-only">Me</h1>
+      <!-- Me: your cycle settings and periods up front; backups and
            storage live in one closed "Your data" section underneath. -->
       <div class="setup-wrap">
         <div class="journal-title">Your cycle</div>
@@ -2202,7 +2202,7 @@ function updateToday() {
     name.style.color = 'var(--secondary)';
     name.textContent = 'Set up your cycle';
     document.getElementById('todayTagline').innerHTML =
-      'Go to <span onclick="showPage(\'setup\')" style="text-decoration:underline;cursor:pointer;">My Cycle</span> to log your last period date.';
+      'Open <span onclick="showPage(\'setup\')" style="text-decoration:underline;cursor:pointer;">Me</span> to log your last period date.';
     return;
   }
   details.style.display = '';
@@ -2286,7 +2286,7 @@ const SYMPTOMS = [
 const PAIN_SYMPTOMS = ['Cramps', 'Pelvic pain', 'Pain with sex', 'Painful bowel movements', 'Pain when peeing', 'Back pain', 'Joint aches'];
 const ENERGY_LEVELS = ['Very low', 'Low', 'Okay', 'Good', 'High'];
 
-// Symptoms tied to the conditions picked in My Cycle, after the everyday ones.
+// Symptoms tied to the conditions picked in Me, after the everyday ones.
 // Anything already logged today that's in neither list (a condition since
 // removed) still shows, ticked, so saving again never drops it.
 function conditionSymptoms() {
@@ -2906,7 +2906,7 @@ function showInsight(phase) {
 }
 
 // ─── HEALTH CONDITIONS ───
-// Conditions that change how a cycle behaves. Picked in My Cycle (with whether
+// Conditions that change how a cycle behaves. Picked in Me (with whether
 // it's diagnosed and when), explained in Insights, flagged on Today. Each read
 // answers the same questions: what it is, what it does to hormones, what it
 // does to periods, and what that means for how Clara reads your cycle.
@@ -3056,7 +3056,7 @@ function conditionStatusText(c) {
   return 'Diagnosed ' + d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 }
 
-// The read itself, shared by My Cycle and Insights
+// The read itself, shared by Me and Insights
 function conditionBody(c) {
   return `
     <p class="cond-short">${c.short}</p>
@@ -3071,7 +3071,7 @@ function renderConditions() {
   const mine = myConditions();
   const mineIds = new Set(mine.map(c => c.id));
 
-  // My Cycle: chips to pick, then one card per pick with its diagnosis log
+  // Me: chips to pick, then one card per pick with its diagnosis log
   const chips = document.getElementById('conditionChips');
   if (chips) chips.innerHTML = CONDITIONS.map(c => `
     <button class="cond-chip" aria-pressed="${mineIds.has(c.id)}" onclick="toggleCondition('${c.id}')">${c.name}</button>`).join('');
@@ -4338,7 +4338,7 @@ function confirmFloImport() {
   document.getElementById('floPreview').style.display = 'none';
   showFloStatus('success', `✓ ${pendingFloData.totalPeriods} periods imported from ${pendingFloData.yearRange}. Clara is now fully set up with your complete history.`);
   pendingFloData = null;
-  // The importer sits in My Cycle, right under the period list it just filled
+  // The importer sits in Me, right under the period list it just filled
   renderAllPeriodLists();
   renderStorageInfo();
 }
@@ -4904,7 +4904,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('beforeunload', () => { save(); });
 window.addEventListener('pagehide', () => { save(); });
-// Which build is running. Shown in My Cycle so a stale copy is obvious.
+// Which build is running. Shown in Me so a stale copy is obvious.
 // Taken from when the server says this page was last published, so it moves on
 // by itself with every push instead of a hand-typed date that goes stale.
 const CLARA_BUILD = (() => {
