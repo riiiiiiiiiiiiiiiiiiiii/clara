@@ -4577,10 +4577,18 @@ const CLARA_BUILD = '2026-08-31 16:55';
 // Safari, so without this an installed Clara can sit on an old copy for days.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let reloadingForUpdate = false;
+  // A worker taking control of a page that had none is just the first install
+  // (iOS also launches home-screen apps uncontrolled quite often): the page is
+  // already the newest copy, so reloading then only makes Today flash and jump.
+  const hadController = !!navigator.serviceWorker.controller;
 
-  // A new worker taking over means new content is ready: show it at once.
+  // A new worker replacing an old one means new content is ready: show it.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloadingForUpdate) return;
+    if (reloadingForUpdate || !hadController) return;
+    // Never reload twice in a row, whatever the browser does with its workers
+    const last = +sessionStorage.getItem('clara_sw_reload') || 0;
+    if (Date.now() - last < 30000) return;
+    sessionStorage.setItem('clara_sw_reload', String(Date.now()));
     reloadingForUpdate = true;
     console.log('Clara: new version activated, reloading');
     location.reload();
