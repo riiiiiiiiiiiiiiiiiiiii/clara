@@ -607,6 +607,38 @@ details.h-section .h-section-title { margin-bottom: 0; }
 details[open].h-section .h-section-body { margin-top: 10px; }
 .insight-body strong { font-weight: 500; }
 
+/* ─── CONDITIONS ─── */
+.cond-intro { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.cond-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cond-chip {
+  border: 1px solid var(--menstrual-mid); background: var(--menstrual-light); color: var(--text);
+  border-radius: 18px; padding: 9px 14px; min-height: 40px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+}
+.cond-chip[aria-pressed="true"] { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+.cond-other { margin-top: 14px; width: 100%; font-size: 16px; }
+#myConditionCards { margin-top: 14px; }
+.cond-card { background: var(--surface); border: 1px solid var(--border); --tint: var(--secondary); }
+.cond-status { font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--secondary); margin-bottom: 6px; }
+.cond-log { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; padding-bottom: 16px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.cond-seg { margin: 0; }
+.cond-date { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.cond-date .setup-input { width: auto; font-size: 16px; padding: 8px 10px; }
+.cond-short { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; line-height: 1.4; margin-bottom: 12px; }
+.cond-part { margin-bottom: 12px; }
+.cond-h { font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.cond-doc { background: var(--menstrual-light); border-radius: 10px; padding: 10px 12px; }
+.cond-remove { display: block; margin: 4px auto 0; }
+.cond-add { display: block; margin: 8px auto 0; }
+.cond-disclaimer { text-align: center; font-size: 11px; color: var(--muted); margin: 14px 12px 0; line-height: 1.6; }
+#todayConditionNote { text-align: center; margin: 4px 0 6px; }
+.cond-note {
+  border: 1px solid var(--border); background: var(--surface); border-radius: 18px; cursor: pointer;
+  padding: 8px 14px; font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--secondary); font-weight: 500;
+}
+.cond-note span { display: block; font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 1px; }
+#insightsConditionView { animation: clara-in 0.34s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
 /* ─── SETUP ─── */
 .setup-wrap { max-width: 560px; margin: 0 auto; }
 .setup-wrap > .journal-title { text-align: center; margin-bottom: 22px; }
@@ -1161,6 +1193,8 @@ details[open].h-section .h-section-body { margin-top: 10px; }
           <div class="today-tagline" id="todayTagline">Go to <span onclick="showPage('setup')" style="text-decoration:underline;cursor:pointer;">My Cycle</span> to log your last period date.</div>
         </div>
 
+        <div id="todayConditionNote" hidden></div>
+
         <div id="todayDetails" style="display:none;">
           <div class="section-label">For you today</div>
           <div class="story-row" id="storyRow" role="tablist"></div>
@@ -1336,6 +1370,7 @@ details[open].h-section .h-section-body { margin-top: 10px; }
       <div class="seg" id="insightsSubnav">
         <button class="seg-btn active" id="subtab-phases" onclick="showInsightsTab('phases')">Phases</button>
         <button class="seg-btn" id="subtab-hormones" onclick="showInsightsTab('hormones')">Hormones</button>
+        <button class="seg-btn" id="subtab-conditions" onclick="showInsightsTab('conditions')">Conditions</button>
       </div>
 
       <div id="insightsPhaseView">
@@ -1381,6 +1416,18 @@ details[open].h-section .h-section-body { margin-top: 10px; }
           </div>
         </div>
 
+      </div>
+
+      <!-- Conditions that change how a cycle behaves: what each does to your
+           hormones and your period. Yours (picked in My Cycle) come first. -->
+      <div id="insightsConditionView" style="display:none;">
+        <div class="insight-head">
+          <div class="journal-title">Conditions</div>
+          <div class="insight-tagline">How common conditions change your hormones and your period</div>
+        </div>
+        <div id="conditionReads"></div>
+        <button class="journal-link cond-add" onclick="showPage('setup')">Add yours in My Cycle &rarr;</button>
+        <p class="cond-disclaimer">General information, not a diagnosis. If something about your cycle worries you, talk to a doctor.</p>
       </div>
       </div>
     </div>
@@ -1438,6 +1485,16 @@ details[open].h-section .h-section-body { margin-top: 10px; }
             <button class="btn-primary" onclick="addPeriodEntry('setupPeriodStart','setupPeriodEnd')" style="padding:12px 20px;white-space:nowrap;">Add</button>
           </div>
         </div>
+
+        <div class="section-label">Your health</div>
+        <div class="card setup-card">
+          <div class="cond-intro">Anything that affects your cycle? Tap to add it.</div>
+          <div class="cond-chips" id="conditionChips"></div>
+          <input class="setup-input cond-other" id="conditionOther" type="text" maxlength="200"
+                 placeholder="Something else" aria-label="Another condition, in your own words"
+                 onchange="saveConditionOther(this.value)">
+        </div>
+        <div id="myConditionCards"></div>
 
         <details class="data-panel" id="dataPanel">
           <summary>Your data</summary>
@@ -1522,6 +1579,9 @@ let state = {
   cycleLengthManual: false,  // set once the slider is moved; stops the auto-average
   periodLengthManual: false, // overwriting a number that was picked deliberately
   updatedAt: null,    // set on every save, used to reconcile the backup copies
+  conditions: [],     // [{id, status:'diagnosed'|'suspected', date}] from CONDITIONS
+  conditionOther: '', // anything else, in the user's own words
+  conditionsAt: null, // when conditions last changed, so the newer copy wins a merge
 };
 
 let calViewDate = new Date();
@@ -2736,16 +2796,13 @@ function changeMonth(dir) {
 let insightsTab = 'phases';
 
 function showInsightsTab(tab) {
-  insightsTab = tab === 'hormones' ? 'hormones' : 'phases';
-  const onHormones = insightsTab === 'hormones';
-
-  const phaseView = document.getElementById('insightsPhaseView');
-  const hormoneView = document.getElementById('insightsHormoneView');
-  if (phaseView) phaseView.style.display = onHormones ? 'none' : '';
-  if (hormoneView) hormoneView.style.display = onHormones ? '' : 'none';
-
-  document.getElementById('subtab-phases')?.classList.toggle('active', !onHormones);
-  document.getElementById('subtab-hormones')?.classList.toggle('active', onHormones);
+  insightsTab = ['hormones', 'conditions'].includes(tab) ? tab : 'phases';
+  const views = { phases: 'insightsPhaseView', hormones: 'insightsHormoneView', conditions: 'insightsConditionView' };
+  Object.entries(views).forEach(([name, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = name === insightsTab ? '' : 'none';
+    document.getElementById('subtab-' + name)?.classList.toggle('active', name === insightsTab);
+  });
 
   // Land at the top of the view just opened, not wherever the other one was left
   document.querySelector('.main')?.scrollTo({ top: 0 });
@@ -2820,6 +2877,233 @@ function showInsight(phase) {
   // Keep the Hormones view in step with the phase just picked: open that
   // phase's lead hormone, so switching tabs shows something relevant.
   showHormoneCard(dominantHormoneForPhase(phase));
+}
+
+// ─── HEALTH CONDITIONS ───
+// Conditions that change how a cycle behaves. Picked in My Cycle (with whether
+// it's diagnosed and when), explained in Insights, flagged on Today. Each read
+// answers the same questions: what it is, what it does to hormones, what it
+// does to periods, and what that means for how Clara reads your cycle.
+// `irregular` marks the ones that make Clara's dates and phases a rough guide.
+const CONDITIONS = [
+  {
+    id: 'pcos', name: 'PCOS', full: 'Polycystic ovary syndrome', irregular: true,
+    short: 'Ovulation often doesn’t happen, so cycles run long or stop.',
+    what: 'A common hormonal condition (around 1 in 10 people with ovaries) where the ovaries make more androgens, such as testosterone, and many follicles start to grow but often don’t release an egg. Insulin resistance is often part of it.',
+    hormones: '<strong>Testosterone</strong> and often <strong>LH</strong> run higher than usual. Without ovulation there’s no rise in <strong>progesterone</strong>, so oestrogen goes unbalanced and the lining builds up for longer.',
+    period: 'Cycles are often longer than 35 days, unpredictable, or missing for months, and can be heavy when they do come. Acne, extra hair growth, thinning hair and weight changes are common too.',
+    clara: 'Ovulation and phase days may not land where Clara expects, so treat dates as a rough guide. Logging every period still shows your real pattern, which is useful for you and your doctor.',
+    doctor: 'Fewer than 8 periods a year, none for 3 months, or trouble getting pregnant.',
+  },
+  {
+    id: 'endo', name: 'Endometriosis', full: 'Endometriosis',
+    short: 'Lining-like tissue outside the womb that reacts to oestrogen.',
+    what: 'Tissue similar to the lining of the womb grows outside it: on the ovaries, tubes, bowel or the lining of the pelvis. It affects around 1 in 10 and often takes years to diagnose.',
+    hormones: 'The tissue is fed by <strong>oestrogen</strong>, so it thickens, breaks down and inflames with each cycle, but the blood has nowhere to go. The tissue often responds less to <strong>progesterone</strong>, which normally calms it.',
+    period: 'Very painful periods, often with pain that starts days before bleeding, heavy flow, pain during or after sex, and bowel or bladder pain around your period. Cycle length is usually normal.',
+    clara: 'Your phases still apply. Logging pain and symptoms in the Journal shows when in your cycle it flares, which helps a diagnosis.',
+    doctor: 'Period pain that stops you doing normal things, or that painkillers don’t help.',
+  },
+  {
+    id: 'adeno', name: 'Adenomyosis', full: 'Adenomyosis',
+    short: 'Lining tissue grows into the muscle wall of the womb.',
+    what: 'Tissue like the womb lining grows into the womb’s muscle wall, which can make the womb larger and tender. It’s most often found in people in their 40s and often sits alongside endometriosis or fibroids.',
+    hormones: 'Like endometriosis it’s driven by <strong>oestrogen</strong>, so it’s most active in your fertile years and usually settles after menopause.',
+    period: 'Heavy, long and very painful periods, sometimes with clots, bloating and a feeling of pressure low in the belly.',
+    clara: 'Your phases still apply. Log heavy days and pain so you can see how long and how heavy each period really is.',
+    doctor: 'Heavy or painful periods that affect daily life, or signs of low iron such as tiredness and breathlessness.',
+  },
+  {
+    id: 'fibroids', name: 'Fibroids', full: 'Uterine fibroids',
+    short: 'Non-cancerous growths in the womb that can make periods heavy.',
+    what: 'Non-cancerous growths of muscle in or around the womb. They are very common, and many people have them without knowing.',
+    hormones: 'They grow in response to <strong>oestrogen</strong> and <strong>progesterone</strong>, which is why they can grow during your fertile years and usually shrink after menopause.',
+    period: 'Can make periods heavier or longer, with clots, and cause pressure, bloating or needing to pee often. Small ones often cause nothing at all.',
+    clara: 'Your phases still apply. Logging period length and heavy days helps show whether things are changing over time.',
+    doctor: 'Soaking a pad or tampon every hour, flooding, periods over 7 days, or feeling tired and breathless.',
+  },
+  {
+    id: 'pmdd', name: 'PMDD', full: 'Premenstrual dysphoric disorder',
+    short: 'A severe reaction to normal hormone shifts before a period.',
+    what: 'A severe form of PMS affecting around 1 in 20. Hormone levels are usually normal: the brain reacts strongly to the normal rise and fall of hormones after ovulation.',
+    hormones: 'The drop in <strong>oestrogen</strong> and <strong>progesterone</strong> late in the luteal phase affects serotonin and other mood chemicals in the brain much more than usual.',
+    period: 'The cycle itself is normal. Low mood, anxiety, irritability, anger or hopelessness build in the 1–2 weeks before your period and lift within a few days of it starting.',
+    clara: 'Your luteal phase on Today is the window to watch. Logging mood every day for two or three cycles shows the pattern clearly, which is how PMDD is diagnosed.',
+    doctor: 'Symptoms that affect work or relationships. If you ever have thoughts of harming yourself, get help straight away from a doctor or emergency services.',
+  },
+  {
+    id: 'thyroid', name: 'Thyroid', full: 'Thyroid condition',
+    short: 'Too much or too little thyroid hormone shifts your cycle.',
+    what: 'The thyroid sets your body’s pace, and its hormones also talk to the hormones that run your cycle. It can be underactive (hypothyroidism) or overactive (hyperthyroidism).',
+    hormones: '<strong>Underactive</strong>: can raise prolactin and lower SHBG, which can upset ovulation. <strong>Overactive</strong>: changes how oestrogen is carried and cleared, and can stop ovulation.',
+    period: '<strong>Underactive</strong>: often heavier, longer or more frequent periods. <strong>Overactive</strong>: lighter, less frequent or missed periods. Once it’s treated, cycles usually settle.',
+    clara: 'If your thyroid isn’t settled yet, cycle lengths may jump around and Clara’s dates are a rough guide. Logging shows when things steady after treatment.',
+    doctor: 'Changes in your cycle along with tiredness, feeling cold or hot, weight changes or a racing heart.',
+  },
+  {
+    id: 'contraception', name: 'Hormonal birth control', full: 'Hormonal contraception', irregular: true,
+    short: 'Steady hormones replace your natural cycle’s rise and fall.',
+    what: 'The pill, patch, ring, implant, injection and hormonal coil give you a steady dose of synthetic hormones. Not a condition, but it changes your cycle more than anything else here.',
+    hormones: 'Most methods stop ovulation, so your own <strong>oestrogen</strong> and <strong>progesterone</strong> stay low and flat instead of rising and falling. A hormonal coil works mainly in the womb, and some people still ovulate on it.',
+    period: 'On the pill, patch or ring, the bleed in the break is a withdrawal bleed, not a true period. The implant, injection and coil often bring spotting, lighter periods or none at all.',
+    clara: 'Clara’s four phases and hormone curves describe a natural cycle, so they won’t match what’s happening in your body. Mood and symptom logs are still useful.',
+    doctor: 'Bleeding that’s very heavy, between periods or after sex, or side effects that bother you.',
+  },
+  {
+    id: 'peri', name: 'Perimenopause', full: 'Perimenopause', irregular: true,
+    short: 'The years before menopause, when hormones swing.',
+    what: 'The years leading up to menopause, usually starting in your 40s and lasting around four years on average. Menopause itself is 12 months in a row without a period.',
+    hormones: '<strong>Oestrogen</strong> swings high and low unpredictably, <strong>progesterone</strong> falls as ovulation gets less regular, and <strong>FSH</strong> rises as the ovaries respond less.',
+    period: 'Cycles often get shorter at first, then longer, with skipped months. Flow can be heavier or lighter. Hot flushes, poor sleep and mood changes are common.',
+    clara: 'Cycle lengths may change a lot, so Clara’s dates are a rough guide. Your logged periods show how your cycle is changing over time.',
+    doctor: 'Very heavy bleeding, bleeding between periods or after sex, or any bleeding after 12 months with none.',
+  },
+  {
+    id: 'ha', name: 'Hypothalamic amenorrhea', full: 'Hypothalamic amenorrhea', irregular: true,
+    short: 'The brain pauses your cycle when energy or stress is out of balance.',
+    what: 'The part of the brain that starts each cycle slows down when your body is under strain: eating too little for the energy you use, lots of intense exercise, weight loss or heavy stress.',
+    hormones: 'The brain sends less <strong>GnRH</strong>, so <strong>LH</strong> and <strong>FSH</strong> fall, the ovaries make little <strong>oestrogen</strong> and ovulation stops. Low oestrogen over time can weaken bones.',
+    period: 'Periods become rare or stop for 3 months or more. They usually come back once energy and stress are back in balance.',
+    clara: 'Without ovulation, Clara’s phases and dates don’t apply. Logging when a period does come shows when your cycle is restarting.',
+    doctor: 'No period for 3 months, when you’re not pregnant.',
+  },
+];
+const CONDITION_BY_ID = Object.fromEntries(CONDITIONS.map(c => [c.id, c]));
+
+// Stored as [{ id, status: 'diagnosed' | 'suspected', date: 'YYYY-MM-DD' | null }]
+function myConditions() {
+  return (Array.isArray(state.conditions) ? state.conditions : []).filter(c => c && CONDITION_BY_ID[c.id]);
+}
+function myCondition(id) { return myConditions().find(c => c.id === id); }
+
+function saveConditions() {
+  state.conditionsAt = new Date().toISOString();
+  save();
+  renderConditions();
+}
+
+function toggleCondition(id) {
+  const list = myConditions();
+  state.conditions = list.some(c => c.id === id)
+    ? list.filter(c => c.id !== id)
+    : [...list, { id, status: 'diagnosed', date: null }];
+  saveConditions();
+  // Open the new one's card so the diagnosis can be logged right away
+  if (myCondition(id)) document.querySelector(`#myConditionCards [data-id="${id}"]`)?.setAttribute('open', '');
+}
+
+function setConditionStatus(id, status) {
+  const c = myCondition(id);
+  if (!c) return;
+  c.status = status === 'suspected' ? 'suspected' : 'diagnosed';
+  if (c.status === 'suspected') c.date = null;
+  saveConditions();
+  document.querySelector(`#myConditionCards [data-id="${id}"]`)?.setAttribute('open', '');
+}
+
+function setConditionDate(id, value) {
+  const c = myCondition(id);
+  if (!c) return;
+  c.date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+  saveConditions();
+  document.querySelector(`#myConditionCards [data-id="${id}"]`)?.setAttribute('open', '');
+}
+
+function saveConditionOther(value) {
+  state.conditionOther = String(value || '').slice(0, 200).trim();
+  saveConditions();
+}
+
+function conditionStatusText(c) {
+  if (c.status === 'suspected') return 'Not diagnosed yet';
+  if (!c.date) return 'Diagnosed';
+  const d = new Date(c.date + 'T00:00:00');
+  return 'Diagnosed ' + d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+}
+
+// The read itself, shared by My Cycle and Insights
+function conditionBody(c) {
+  return `
+    <p class="cond-short">${c.short}</p>
+    <div class="cond-part"><div class="cond-h">What it is</div>${c.what}</div>
+    <div class="cond-part"><div class="cond-h">Your hormones</div>${c.hormones}</div>
+    <div class="cond-part"><div class="cond-h">Your period</div>${c.period}</div>
+    <div class="cond-part"><div class="cond-h">With Clara</div>${c.clara}</div>
+    <div class="cond-part cond-doc"><div class="cond-h">See a doctor if</div>${c.doctor}</div>`;
+}
+
+function renderConditions() {
+  const mine = myConditions();
+  const mineIds = new Set(mine.map(c => c.id));
+
+  // My Cycle: chips to pick, then one card per pick with its diagnosis log
+  const chips = document.getElementById('conditionChips');
+  if (chips) chips.innerHTML = CONDITIONS.map(c => `
+    <button class="cond-chip" aria-pressed="${mineIds.has(c.id)}" onclick="toggleCondition('${c.id}')">${c.name}</button>`).join('');
+
+  const cards = document.getElementById('myConditionCards');
+  if (cards) cards.innerHTML = mine.map(m => {
+    const c = CONDITION_BY_ID[m.id];
+    return `
+      <details class="insight-card cond-card" data-id="${c.id}">
+        <summary>
+          <div class="cond-status">${conditionStatusText(m)}</div>
+          <div class="insight-title">${c.full}</div>
+        </summary>
+        <div class="insight-body">
+          <div class="cond-log">
+            <div class="seg cond-seg">
+              <button class="seg-btn${m.status !== 'suspected' ? ' active' : ''}" onclick="setConditionStatus('${c.id}','diagnosed')">Diagnosed</button>
+              <button class="seg-btn${m.status === 'suspected' ? ' active' : ''}" onclick="setConditionStatus('${c.id}','suspected')">I think so</button>
+            </div>
+            ${m.status !== 'suspected' ? `
+              <label class="cond-date">When
+                <input class="setup-input" type="date" value="${m.date || ''}" max="${today()}" onchange="setConditionDate('${c.id}', this.value)">
+              </label>` : ''}
+          </div>
+          ${conditionBody(c)}
+          <button class="journal-link cond-remove" onclick="toggleCondition('${c.id}')">Remove</button>
+        </div>
+      </details>`;
+  }).join('');
+
+  const other = document.getElementById('conditionOther');
+  if (other && document.activeElement !== other) other.value = state.conditionOther || '';
+
+  // Insights: every condition explained, yours first
+  const all = document.getElementById('conditionReads');
+  if (all) {
+    const ordered = [...CONDITIONS].sort((a, b) => mineIds.has(b.id) - mineIds.has(a.id));
+    all.innerHTML = ordered.map(c => {
+      const m = myCondition(c.id);
+      return `
+      <details class="insight-card cond-card">
+        <summary>
+          ${m ? `<div class="cond-status">Yours · ${conditionStatusText(m)}</div>` : ''}
+          <div class="insight-title">${c.full}</div>
+        </summary>
+        <div class="insight-body">${conditionBody(c)}</div>
+      </details>`;
+    }).join('');
+  }
+
+  // Today: one quiet line, only when something is picked
+  const note = document.getElementById('todayConditionNote');
+  if (note) {
+    const irregular = mine.map(m => CONDITION_BY_ID[m.id]).filter(c => c.irregular);
+    const names = [...mine.map(m => CONDITION_BY_ID[m.id].name), state.conditionOther].filter(Boolean).join(' · ');
+    if (!names) { note.hidden = true; note.innerHTML = ''; }
+    else {
+      note.hidden = false;
+      note.innerHTML = `<button class="cond-note" onclick="openConditionReads()">${escapeHtml(names)}<span>${
+        irregular.length ? 'Dates and phases are a rough guide' : 'How it shapes your cycle'} &rarr;</span></button>`;
+    }
+  }
+}
+
+function openConditionReads() {
+  showPage('insights');
+  showInsightsTab('conditions');
 }
 
 // ─── SETUP ───
@@ -3097,6 +3381,9 @@ function applyLoaded(loaded) {
   if (loaded.importedFrom) state.importedFrom = loaded.importedFrom;
   if (loaded.importedCount) state.importedCount = loaded.importedCount;
   if (loaded.updatedAt) state.updatedAt = loaded.updatedAt;
+  if (Array.isArray(loaded.conditions)) state.conditions = loaded.conditions.filter(c => c && typeof c.id === 'string');
+  if (typeof loaded.conditionOther === 'string') state.conditionOther = loaded.conditionOther;
+  if (loaded.conditionsAt) state.conditionsAt = loaded.conditionsAt;
 
   // Logs: merge so we never lose entries
   if (loaded.logs && typeof loaded.logs === 'object') {
@@ -3166,6 +3453,14 @@ function mergeInto(incoming) {
     else if (!mine.end && p.end) { mine.end = p.end; changed = true; }
   });
   state.periods = [...byStart.values()].sort((a, b) => a.start.localeCompare(b.start));
+
+  // Conditions are one choice, not a list of entries: the newer copy wins
+  if (incoming.conditionsAt && (!state.conditionsAt || incoming.conditionsAt > state.conditionsAt)) {
+    state.conditions = Array.isArray(incoming.conditions) ? incoming.conditions : [];
+    state.conditionOther = typeof incoming.conditionOther === 'string' ? incoming.conditionOther : '';
+    state.conditionsAt = incoming.conditionsAt;
+    changed = true;
+  }
 
   const before = state.lastPeriodDate;
   normalisePeriods();
@@ -3369,6 +3664,7 @@ function getStorageInfo() {
 function updateAll() {
   updateSidebar();
   updateToday();
+  renderConditions();
 }
 
 function renderStorageInfo() {
@@ -3496,6 +3792,8 @@ function importBackup(event) {
       state.periodStarts = state.periodStarts || [];
       state.cycleLength = state.cycleLength || 28;
       state.periodLength = state.periodLength || 5;
+      state.conditions = Array.isArray(state.conditions) ? state.conditions : [];
+      state.conditionOther = typeof state.conditionOther === 'string' ? state.conditionOther : '';
       if (state.periods.length === 0 && state.periodStarts.length > 0) {
         state.periods = state.periodStarts.map(s => ({ start: s, end: null }));
       }
