@@ -8,13 +8,14 @@
 //     online load rather than being pinned to whatever was cached first
 //   - icons, the manifest and webfonts are cache-first, since they change
 //     rarely and this is what makes a cold offline launch fast
-const VERSION = 'clara-v6';
+const VERSION = 'clara-v7';
 
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './logo.svg',
+  './logotype.png',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
