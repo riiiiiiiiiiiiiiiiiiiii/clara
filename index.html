@@ -42,6 +42,9 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+/* iPhone draws a grey box over anything tapped; Clara has its own soft press */
+html { -webkit-tap-highlight-color: transparent; }
+* { -webkit-tap-highlight-color: transparent; }
 
 /* ─── MOTION ───
    Pages, views and anything that opens ease in with a short fade and lift;
