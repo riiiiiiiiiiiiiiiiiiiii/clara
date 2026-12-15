@@ -262,6 +262,21 @@ body {
   font-weight: 400;
 }
 
+/* Empty Today: a welcome centred in the space between header and tab bar */
+.welcome {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  min-height: calc(100svh - 260px); max-width: 360px; margin: 0 auto; padding: 12px 4px;
+}
+.welcome[hidden] { display: none; }
+.welcome-bar { display: flex; gap: 3px; width: 100%; height: 6px; margin-bottom: 30px; }
+.welcome-bar i { border-radius: 3px; }
+.welcome-title { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 400; font-size: 38px; line-height: 1.05; color: var(--accent); }
+.welcome-text { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 10px 0 32px; max-width: 280px; }
+.welcome-q { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.welcome-date { width: 100%; font-size: 16px; text-align: center; }
+.welcome-start { width: 100%; margin-top: 12px; }
+.welcome .journal-link { margin-top: 16px; }
+
 .today-day-count { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 4px; color: var(--muted); }
 .today-tagline {
   font-family: 'Cormorant Garamond', serif; font-style: italic;
@@ -716,7 +731,10 @@ details[open].h-section .h-section-body { margin-top: 10px; }
 
 /* ─── RESPONSIVE ─── */
 @media (max-width: 900px) {
-  .app { grid-template-columns: 1fr; }
+  /* auto 1fr: the header keeps its own height and the page takes the rest.
+     Without it a short page (an empty Today) stretched the header to half
+     the screen. */
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .sidebar {
     height: auto;
     position: sticky;
@@ -1188,6 +1206,20 @@ details[open].h-section .h-section-body { margin-top: 10px; }
 
         <!-- The phase bar carries where you are; words only where
              a picture can't. Everything longer sits behind a tap below. -->
+        <!-- Before any period is logged: one centred welcome that asks for the
+             one date Clara needs, right here instead of on another tab -->
+        <div class="welcome" id="todayWelcome" hidden>
+          <div class="welcome-bar" aria-hidden="true">
+            <i style="flex:5;background:var(--menstrual-mid)"></i><i style="flex:8;background:var(--follicular-mid)"></i><i style="flex:2;background:var(--ovulatory-mid)"></i><i style="flex:13;background:var(--luteal-mid)"></i>
+          </div>
+          <h2 class="welcome-title">Welcome to Clara</h2>
+          <p class="welcome-text">Your phase, your hormones and how you might feel, day by day.</p>
+          <label class="welcome-q" for="welcomeDate">When did your last period start?</label>
+          <input class="setup-input welcome-date" type="date" id="welcomeDate">
+          <button class="journal-save welcome-start" onclick="startFromWelcome()">Start</button>
+          <button class="journal-link" onclick="showPage('setup')">Cycle length and past periods are in Me</button>
+        </div>
+
         <div class="today-banner" id="todayBanner">
           <div class="today-day-count" id="todayDayCount"></div>
           <div class="cycle-day" id="cycleDay"></div>
@@ -2193,9 +2225,15 @@ function updateToday() {
   // Patterns run off logs, not cycle setup
   renderFunStats();
 
+  const welcome = document.getElementById('todayWelcome');
+  document.getElementById('todayBanner').hidden = !info;
+  welcome.hidden = !!info;
+
   if (!info) {
-    // An empty grey bar under the prompt, waiting for a first period date
+    // The welcome asks for the first period date; the banner waits behind it
     details.style.display = 'none';
+    const dateInput = document.getElementById('welcomeDate');
+    dateInput.max = today();
     document.getElementById('todayTagline').hidden = false;
     document.getElementById('phaseBar').innerHTML = '<i style="flex:1;background:var(--border)"></i>';
     document.getElementById('phaseBarLabels').innerHTML = '';
@@ -3151,6 +3189,16 @@ function openConditionReads() {
 // as choosing a length and switch the running average off.
 let cycleLengthTouched = false;
 let periodLengthTouched = false;
+
+// The welcome's Start: same as saving in Me, with Me's lengths kept as they are
+function startFromWelcome() {
+  const val = document.getElementById('welcomeDate').value;
+  if (!val) { showToast('Pick the day your last period started'); return; }
+  if (val > today()) { showToast('That date is in the future'); return; }
+  loadSetupValues();
+  document.getElementById('lastPeriodInput').value = val;
+  saveSetup();
+}
 
 function saveSetup() {
   const val = document.getElementById('lastPeriodInput').value;
