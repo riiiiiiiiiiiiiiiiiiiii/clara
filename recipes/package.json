@@ -1,0 +1,14 @@
+{
+  "name": "simmer",
+  "version": "1.0.0",
+  "description": "Recipe box with imports, AI assistant, meal plan and grocery list",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "zod": "^4.6.7"
+  },
+  "type": "module"
+}
