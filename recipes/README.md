@@ -25,6 +25,16 @@ Without an API key the app still works: recipe sites with structured data import
 
 Settings (environment variables): `PORT` (default 3000), `CLAUDE_MODEL` (default `claude-opus-5-5`).
 
+## Use it on your phone
+
+1. Start the server on your computer (above). It prints a line like `On your phone (same Wi-Fi): http://192.168.1.23:3000`.
+2. With your phone on the same Wi-Fi, open that address in Safari or Chrome.
+3. Add it to your home screen (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen) so it opens like an app.
+
+If the page won't load, allow Node through your computer's firewall (macOS asks the first time; on Windows allow it for private networks).
+Each device keeps its own recipes in its browser, so use Backup → Export/Restore to move them between devices.
+Over plain http the phone can't keep the screen awake in cook mode or show the Share button; both work when the app is hosted with https.
+
 ## Notes
 
 - **Instagram**: the server reads the post's public embed page to get the caption (and sends the post image to Claude, since many recipes are written on the image). Private posts, or posts Instagram refuses to serve, can't be fetched — copy the caption into "Paste text" or upload screenshots instead. Recipes that are only spoken in a video can't be read from the link.

@@ -368,12 +368,12 @@ function renderRecipe(id) {
         </div>
         ${safeUrl(r.source_url) ? `<a class="small muted" href="${esc(safeUrl(r.source_url))}" target="_blank" rel="noopener">View original ↗</a>` : ''}
         <div class="actions">
-          <button class="btn dark" id="cook" ${r.steps?.length ? '' : 'disabled'}>👩‍🍳 Start cooking</button>
-          <button class="btn ai" id="ask">✨ Ask AI / modify</button>
+          <button class="btn dark wide" id="cook" ${r.steps?.length ? '' : 'disabled'}>👩‍🍳 Start cooking</button>
+          <button class="btn ai wide" id="ask">✨ Ask AI / modify</button>
           <button class="btn" id="plan">🗓️ Add to plan</button>
           <button class="btn" id="groc">🛒 Add to groceries</button>
           <a class="btn ghost" href="#/recipe/${id}/edit">✏️ Edit</a>
-          <button class="btn ghost danger" id="del">🗑</button>
+          <button class="btn ghost danger" id="del" aria-label="Delete recipe">🗑<span class="mobile-only"> Delete</span></button>
         </div>
       </div>
     </section>
@@ -618,6 +618,17 @@ function openCookMode(r, scale) {
   };
   function close() { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); keepAwake(false); }
   document.addEventListener('keydown', onKey);
+  // swipe left / right on phones
+  let sx = null, sy = null;
+  el.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0 && i < steps.length - 1) { i++; draw(); }
+    else if (dx > 0 && i > 0) { i--; draw(); }
+  }, { passive: true });
   draw();
 }
 
@@ -714,7 +725,7 @@ function renderEdit(id) {
       <div class="field">Tags <span class="hint">Tap to toggle. <button type="button" class="btn small ghost" id="autoTags">✨ Re-detect tags</button></span>
         ${Object.entries(TAG_GROUPS).map(([g, list]) => `<div class="row" style="margin-top:6px"><span class="small muted" style="width:56px">${g}</span>${list.map((t) => `<button type="button" class="chip ${tags.has(t) ? 'on' : ''}" data-tag="${t}">${TAG_EMOJI[t] || ''} ${t}</button>`).join('')}</div>`).join('')}
       </div>
-      <div class="row"><span class="spacer"></span><a class="btn ghost" href="#/recipe/${id}">Cancel</a><button class="btn primary">Save recipe</button></div>
+      <div class="row save-bar"><span class="spacer"></span><a class="btn ghost" href="#/recipe/${id}">Cancel</a><button class="btn primary">Save recipe</button></div>
     </form>`;
 
   const form = $('#editForm');
@@ -811,6 +822,25 @@ function openAddToPlan(r, servings) {
   });
 }
 
+function openMove(from, days) {
+  const m = openModal(`
+    <div class="modal-head"><div><h2>Move meal</h2></div><button class="btn ghost icon" data-close>✕</button></div>
+    <form class="form" id="mf">
+      <div class="form-grid">
+        <label class="field">Day<select class="select" name="date">${days.map((d) => `<option value="${isoDate(d)}" ${isoDate(d) === from.date ? 'selected' : ''}>${fmtDay(d, { weekday: 'long', month: 'short', day: 'numeric' })}</option>`).join('')}</select></label>
+        <label class="field">Meal<select class="select" name="meal">${store.MEALS.map((x) => `<option value="${x}" ${x === from.meal ? 'selected' : ''}>${MEAL_LABEL[x]}</option>`).join('')}</select></label>
+      </div>
+      <div class="row"><span class="spacer"></span><button class="btn primary">Move</button></div>
+    </form>`);
+  $('#mf', m.el).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    store.moveInPlan(from, { date: fd.get('date'), meal: fd.get('meal') });
+    m.close();
+    render();
+  });
+}
+
 function openPicker(date, meal) {
   const all = store.listRecipes();
   const m = openModal(`
@@ -845,14 +875,14 @@ function renderPlan(weekStr) {
   const dayHtml = days.map((d) => {
     const ds = isoDate(d);
     const day = store.getDay(ds);
-    return `<div class="day ${ds === today ? 'today' : ''}">
+    return `<div class="day ${ds === today ? 'today' : ''}" id="day-${ds}">
       <div class="day-head"><b>${fmtDay(d, { weekday: 'short' })}</b><span class="small muted">${fmtDay(d, { month: 'short', day: 'numeric' })}</span></div>
       ${store.MEALS.map((meal) => {
         const entries = (day[meal] || []).map((e) => ({ ...e, r: store.getRecipe(e.recipeId) })).filter((e) => e.r);
         planned += entries.length;
         return `<div class="slot" data-date="${ds}" data-meal="${meal}">
-          <div class="slot-label">${MEAL_LABEL[meal]}<button class="slot-add" data-add aria-label="Add ${meal}">＋</button></div>
-          ${entries.map((e) => `<a class="meal" href="#/recipe/${e.r.id}" draggable="true" data-entry="${e.id}">${miniImg(e.r)}<span><span class="t">${esc(e.r.title)}</span><span class="s">${e.servings} serving${e.servings === 1 ? '' : 's'}</span></span><button class="x" data-remove="${e.id}" aria-label="Remove">✕</button></a>`).join('')}
+          <button class="slot-label" data-add aria-label="Add ${meal}">${MEAL_LABEL[meal]}<span class="slot-add">＋</span></button>
+          ${entries.map((e) => `<a class="meal" href="#/recipe/${e.r.id}" draggable="true" data-entry="${e.id}">${miniImg(e.r)}<span><span class="t">${esc(e.r.title)}</span><span class="s">${e.servings} serving${e.servings === 1 ? '' : 's'}</span></span><span class="meal-btns"><button class="x" data-move="${e.id}" aria-label="Move" title="Move">⇄</button><button class="x" data-remove="${e.id}" aria-label="Remove" title="Remove">✕</button></span></a>`).join('')}
         </div>`;
       }).join('')}
     </div>`;
@@ -872,7 +902,22 @@ function renderPlan(weekStr) {
       <button class="btn primary" id="toGrocery" ${planned ? '' : 'disabled'}>🛒 Add this week to groceries</button>
       <button class="btn ghost" id="clearWeek" ${planned ? '' : 'disabled'}>Clear week</button>
     </div>
+    <div class="day-jump">${days.map((d) => {
+      const ds = isoDate(d);
+      const n = store.MEALS.reduce((c, m) => c + (store.getDay(ds)[m] || []).length, 0);
+      return `<button data-jump="${ds}" class="${ds === today ? 'today' : ''}"><span>${fmtDay(d, { weekday: 'narrow' })}</span><b>${d.getDate()}</b><i class="${n ? 'on' : ''}"></i></button>`;
+    }).join('')}</div>
     <div class="week">${dayHtml}</div>`;
+
+  $$('[data-jump]').forEach((b) => b.addEventListener('click', () => {
+    const el = document.getElementById(`day-${b.dataset.jump}`);
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
+  }));
+  $$('[data-move]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const s = b.closest('.slot');
+    openMove({ date: s.dataset.date, meal: s.dataset.meal, entryId: b.dataset.move }, days);
+  }));
 
   $$('[data-add]').forEach((b) => b.addEventListener('click', () => {
     const s = b.closest('.slot');
@@ -995,7 +1040,19 @@ function renderGroceries() {
   }));
   $$('[data-del]').forEach((b) => b.addEventListener('click', () => { store.removeGrocery(b.dataset.del); renderGroceries(); }));
   $('#copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(groceryText()); toast('List copied'); } catch { toast('Could not copy'); }
+    const text = groceryText();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // plain-http pages (e.g. opened over Wi-Fi) have no clipboard API
+      const ta = Object.assign(document.createElement('textarea'), { value: text });
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) return toast('Could not copy');
+    }
+    toast('List copied');
   });
   $('#share')?.addEventListener('click', () => navigator.share({ title: 'Grocery list', text: groceryText() }).catch(() => {}));
   $('#clearDone').addEventListener('click', () => { store.clearGrocery(true); renderGroceries(); });

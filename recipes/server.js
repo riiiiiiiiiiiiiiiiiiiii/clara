@@ -2,6 +2,7 @@
 //   node server.js            (PORT defaults to 3000)
 
 import http from 'node:http';
+import os from 'node:os';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -223,5 +224,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Recipe box running at http://localhost:${PORT}`);
+  const lan = Object.values(os.networkInterfaces()).flat().filter((a) => a && a.family === 'IPv4' && !a.internal).map((a) => a.address);
+  for (const ip of lan) console.log(`On your phone (same Wi-Fi): http://${ip}:${PORT}`);
   console.log(aiConfigured() ? `AI features on (${MODEL}).` : 'AI features off: set ANTHROPIC_API_KEY (or run `ant auth login`) to enable them.');
 });
